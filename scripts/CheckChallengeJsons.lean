@@ -153,7 +153,8 @@ def checkConfig (env : Environment) (path : FilePath) :
   let names := theorems ++ holes
   if names.toList.eraseDups.length != names.size then
     errs := errs.push "a name is listed twice"
-  unless theorems.any (·.toString.endsWith "_correctness") do
+  let isLowerBound := holes.isEmpty && path.fileStem.any (·.endsWith "LowerBound")
+  unless isLowerBound || theorems.any (·.toString.endsWith "_correctness") do
     errs := errs.push "no `*_correctness` theorem is listed"
   let isOpenIn (n : Name) (p : ConstantInfo → Bool) : Bool :=
     (env.find? n).any fun c => p c && usesSorry c && moduleOf? env n == some mod
@@ -173,7 +174,7 @@ def checkConfig (env : Environment) (path : FilePath) :
   for n in holes do
     unless groups.any (·.contains n) do
       errs := errs.push s!"no listed theorem depends on the hole `{n}`"
-  unless connected groups do
+  unless isLowerBound || connected groups do
     errs := errs.push "some listed theorems share no hole with the others; split the configuration"
   return (errs, names, solFile?)
 

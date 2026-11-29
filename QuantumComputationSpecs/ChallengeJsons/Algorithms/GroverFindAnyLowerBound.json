@@ -1,0 +1,16 @@
+{
+  "challenge_module": "QuantumComputationSpecs.Algorithms.Grover",
+  "solution_module": "QuantumComputationSpecs.Algorithms.Grover",
+  "theorem_names": [
+    "QuantumComputation.Specs.groverFindAny_finite_lower_bound",
+    "QuantumComputation.Specs.groverFindAny_asymptotic_lower_bound",
+    "QuantumComputation.Specs.groverFindAny_exact_infimum"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "allow_disproofs": false
+}

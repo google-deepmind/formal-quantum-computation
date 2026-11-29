@@ -232,4 +232,55 @@ theorem groverFindAll_rel_cost {m k : ℕ} (hmk : groverFindAllCells m k = true)
         (groverFindAllRelCost m k * vanillaFindAllCost n m k) := by
   sorry
 
+
+open QProg.Notation in
+/-- Eventual relative-cost feasibility for parallel `groverFindAny` at arbitrary positive `(m, k)`
+in the full `OracleDynamicCircuit` model (arbitrary finite workspace `w n`, adaptive mid-circuit
+measurements, and arbitrarily nested `qWhile` loops). -/
+def groverFindAnyFeasible (m k : ℕ) (R : ℝ) : Prop :=
+  ∃ (w : ℕ → ℕ)
+    (C : ∀ n, OracleDynamicCircuit (Unitary (2 ^ w n)) Grover.Var (w n) ((n + 1) * m)),
+    (∀ n, 1 ≤ n → k ≤ 2 ^ n →
+      ∀ S ∈ groverTargetSets n k,
+        ⦃ ⊤ ⦄
+        (qset ;; (C n).compile QProg.qAssign (groverParallelMarkingOracle m S))
+        ⦃ fun σ ↦ ⌜∃ x ∈ S, σ Grover.Var.res = x.val⌝ ⦄) ∧
+    ∃ n₀ : ℕ, ∀ n ≥ n₀, k ≤ 2 ^ n →
+      AvgOracleCostBound k
+        (fun S ↦ CostModel.ofEmbeddedOracle (groverParallelMarkingOracle m S))
+        (fun S ↦ qset ;; (C n).compile QProg.qAssign (groverParallelMarkingOracle m S))
+        (R * vanillaFindAnyCost n m k)
+
+open QProg.Notation in
+/-- Unconditional finite-`n` average oracle-round lower bound for every exact parallel
+`groverFindAny` circuit `C` on arbitrary finite workspace `w`. -/
+theorem groverFindAny_finite_lower_bound {n m k w : ℕ}
+    (C : OracleDynamicCircuit (Unitary (2 ^ w)) Grover.Var w ((n + 1) * m))
+    (hm : 0 < m) (hk : 0 < k) (hkN : k ≤ 2 ^ n)
+    (hcorr : ∀ S ∈ groverTargetSets n k,
+      ⦃ ⊤ ⦄
+      (qset ;; C.compile QProg.qAssign (groverParallelMarkingOracle m S))
+      ⦃ fun σ ↦ ⌜∃ x ∈ S, σ Grover.Var.res = x.val⌝ ⦄)
+    {q : ℝ}
+    (hcost : AvgOracleCostBound k
+      (fun S ↦ CostModel.ofEmbeddedOracle (groverParallelMarkingOracle m S))
+      (fun S ↦ qset ;; C.compile QProg.qAssign (groverParallelMarkingOracle m S))
+      q) :
+    ((π / 4 + 1 / 2) * (1 - k / (2 : ℝ) ^ n)) /
+      (2 * Real.arcsin (√((m : ℝ) * k / (2 : ℝ) ^ n))) ≤ q := by
+  sorry
+
+/-- Sharp asymptotic lower bound: no exact parallel `groverFindAny` family at any positive
+`(m, k)` can achieve an eventual relative cost below `1 / 2 + 1 / π`. -/
+theorem groverFindAny_asymptotic_lower_bound {m k : ℕ} (hm : 0 < m) (hk : 0 < k) {R : ℝ}
+    (hR : groverFindAnyFeasible m k R) :
+    (1 / 2 + 1 / π : ℝ) ≤ R := by
+  sorry
+
+/-- Exact asymptotic infimum across all positive `(m, k)`: the greatest lower bound of all
+feasible eventual relative costs is `1 / 2 + 1 / π`. -/
+theorem groverFindAny_exact_infimum {m k : ℕ} (hm : 0 < m) (hk : 0 < k) :
+    IsGLB {R : ℝ | groverFindAnyFeasible m k R} (1 / 2 + 1 / π) := by
+  sorry
+
 end QuantumComputation.Specs
