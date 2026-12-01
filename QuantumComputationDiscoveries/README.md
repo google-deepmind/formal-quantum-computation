@@ -26,3 +26,4 @@ The table below shows, for each discovered solution in this folder, the time to 
 | Photochemistry | 74 | 196,621 | 2 h 04 min | 59 min | 233 GB + swap |
 | StoppingPower | 176 | 457,154 | 1 h 41 min | 2 h 27 min | 232 GB + swap |
 | Grover FindAll | 200 | 554,952 | 1 h 19 min | 1 h 04 min (sharded) | 28 GB per process, no swap |
+| THCFactorization | 8 | 25,304 | 4 min | 3 min | small (~3.4 GB) |
