@@ -70,7 +70,10 @@ noncomputable def jwAnnihilate (k : ℕ) (j : Fin k) : Operator (2 ^ k) :=
 
 /-- Spin-orbital wire `2 * p + σ` of spatial orbital `p` with spin `σ`. -/
 def spinOrbital (N : ℕ) (p : Fin N) (σ : Fin 2) : Fin (2 * N) :=
-  ⟨2 * p.val + σ.val, by omega⟩
+  ⟨2 * p.val + σ.val,
+    Nat.lt_of_lt_of_le (Nat.add_lt_add_left σ.isLt (2 * p.val))
+      (Nat.le_trans (Nat.le_of_eq (Nat.mul_succ 2 p.val).symm)
+        (Nat.mul_le_mul_left 2 p.isLt))⟩
 
 /-- Number operator $\tilde{n}_{\chi,\sigma} = b_{\chi,\sigma}^\dagger b_{\chi,\sigma}$ of the
 spatial orbital with real coefficients `χ`, where $b_{\chi,\sigma} = \sum_p \chi_p a_{p,\sigma}$. -/
@@ -96,7 +99,9 @@ $(\langle 0^m| \otimes I) U (|0^m\rangle \otimes I) = A / \alpha$. -/
 def IsQubitizedBlockEncodingUnitary {k m : ℕ} (α : ℝ) (A : Operator (2 ^ k))
     (U : Unitary (2 ^ (k + m))) : Prop :=
   let P := (QRegister.block k m le_rfl : QRegister m (k + m)).basisOutcomeProjector 0
-  let sysA := (QRegister.block 0 k (by omega) : QRegister k (k + m)).embedMatrix A
+  let sysA := (QRegister.block 0 k
+    (Nat.le_trans (Nat.le_of_eq (Nat.zero_add k)) (Nat.le_add_right k m)) :
+    QRegister k (k + m)).embedMatrix A
   0 < α ∧ U.1ᴴ = U.1 ∧ P * U.1 * P = (α : ℂ)⁻¹ • (P * sysA * P)
 
 /-- Phase-gradient state $2^{-b/2} \sum_k e^{-2\pi i k / 2^b} |k\rangle$ on `b` qubits. Adding `j`
