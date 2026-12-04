@@ -25,7 +25,7 @@ open Function Operator
 
 abbrev numQubits : Nat := 100
 abbrev numAnc : Nat := 50
-abbrev totalAndCount : Nat := 776
+abbrev totalAndCount : Nat := 756
 
 inductive Op102 : Type where
   | x (q : Nat)
