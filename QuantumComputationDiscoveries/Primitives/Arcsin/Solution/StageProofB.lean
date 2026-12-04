@@ -2088,7 +2088,7 @@ def k25DynCircuit {Var : Type} {n : ℕ} (v : Var) (rData : QRegister 50 n) (rAn
 
 theorem count_T_k25DynCircuit {Var : Type} {n : ℕ} (v : Var)
     (rData : QRegister 50 n) (rAnc : QRegister 50 n) :
-    (k25DynCircuit v rData rAnc).count PrimitiveGate.T ≤ 3594 := by
+    (k25DynCircuit v rData rAnc).count PrimitiveGate.T ≤ 3590 := by
   unfold k25DynCircuit
   exact (count_T_compileList102 v rData rAnc fullK25Ops).trans (le_of_eq tCount_fullK25Ops)
 
