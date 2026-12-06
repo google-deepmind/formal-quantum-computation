@@ -18,6 +18,9 @@ module
 public import QuantumComputation.Circuits.DynamicCircuit
 public import QuantumComputation.Circuits.ResourceCounting
 public import QuantumComputation.QuantumHoareLogic.CleanAncilla
+public import QuantumComputationDiscoveries.Primitives.Arcsin.Solution.Verified3560.Complete
+public import QuantumComputationDiscoveries.Primitives.Arcsin.Solution.Verified3560.ExactCost
+public import QuantumComputationDiscoveries.Primitives.Arcsin.Solution.Verified3560.IssuedGaps
 public import QuantumComputationDiscoveries.Primitives.Arcsin.Solution.StageProofB
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
@@ -330,7 +333,7 @@ abbrev arcsinProgramImpl {n : ℕ} (p : ArcsinPrec)
     (rData : QRegister (2 * p.k) n)
     (rAnc : QRegister (arcsinAncillasImpl p) n) : DynamicCircuit Var n :=
   if h : isBenchRegime p.k p.eps then
-    k25DynCircuit v (castReg (b := 50) (by have := h.1; omega) rData)
+    Proof3560.program v (castReg (b := 50) (by have := h.1; omega) rData)
       (castReg (b := 50) (ite_eq_left h) rAnc)
   else
     compileList v (equalTableAddSteps p.k 0 (Nat.zero_le p.k) (fallbackNatFn p.k) rData
@@ -371,7 +374,7 @@ theorem arcsin_correctness (p : ArcsinPrec)
     dsimp only at rData rAnc ⊢
     have hanc_eq : arcsinAncillasImpl ⟨25, ε⟩ = 50 := ite_eq_left hb25
     have hprog : arcsinProgramImpl ⟨25, ε⟩ rData rAnc =
-        k25DynCircuit v (castReg (b := 50) rfl rData) (castReg (b := 50) hanc_eq rAnc) :=
+        Proof3560.program v (castReg (b := 50) rfl rData) (castReg (b := 50) hanc_eq rAnc) :=
       dite_eq_left hb25
     rw [hprog]
     clear hprog
@@ -379,45 +382,7 @@ theorem arcsin_correctness (p : ArcsinPrec)
     rw [show arcsinAncillasImpl ⟨25, ε⟩ = 50 from ite_eq_left hb25]
     intro rAnc hdisj hanc_eq
     rw [castReg_rfl, castReg_rfl]
-    unfold k25DynCircuit
-    refine realizesCleanSubroutine_compileList102 v fullK25Ops rData rAnc hdisj
-      (equalTableAddPerm z25)
-      fun β hβ ↦ ?_
-    have hy_in_slice : ∀ i : Nat, (hi : i < 25) →
-        m0OfBeta rData β ⟨25 + i, by omega⟩ = (sliceVal 25 25 (m0OfBeta rData β)).testBit i := by
-      intro i hi
-      rw [sliceVal25_m0OfBeta rData β]
-      exact m0OfBeta_in rData β i hi
-    have hclean_in : ∀ i : Nat, (hi : i < 50) → m0OfBeta rData β ⟨50 + i, by omega⟩ = false :=
-      fun i hi => m0OfBeta_clean rData β ⟨50 + i, by omega⟩ (by dsimp only; omega)
-    obtain ⟨m7, hex_full, hph_full, hIn7, hClean7, hout7⟩ :=
-      exec_fullK25Ops hy_in_slice hclean_in
-    refine ⟨m7, hex_full, hph_full, ?_⟩
-    have hsplitD := localIdx_val_split rData 25 25 (by omega) β
-    have hdiv_in : (localIdx rData β : ℕ) / 2 ^ 25 =
-        (localIdx (rData.slice 25 25 (by omega)) β).val := by
-      rw [hsplitD, Nat.add_mul_div_left _ _ (by positivity),
-          Nat.div_eq_of_lt (localIdx (rData.slice 0 25 (by omega)) β).isLt, zero_add]
-    have hmod_out : (localIdx rData β : ℕ) % 2 ^ 25 =
-        (localIdx (rData.slice 0 25 (by omega)) β : ℕ) := by
-      rw [hsplitD, Nat.add_mul_mod_self_left,
-          Nat.mod_eq_of_lt (localIdx (rData.slice 0 25 (by omega)) β).isLt]
-    have hperm_val : ((equalTableAddPerm z25) (localIdx rData β)).val =
-        ((localIdx (rData.slice 0 25 (by omega)) β : ℕ) +
-          z25Delta (localIdx (rData.slice 25 25 (by omega)) β).val) % 33554432 +
-        33554432 * (localIdx (rData.slice 25 25 (by omega)) β).val := by
-      have hp := equalTableAddPerm_val_of_eq z25 (localIdx rData β)
-        (localIdx (rData.slice 0 25 (by omega)) β)
-        (localIdx (rData.slice 25 25 (by omega)) β) hmod_out hdiv_in
-      rw [show (z25 (localIdx (rData.slice 25 25 (by omega)) β)).val =
-            z25Delta (localIdx (rData.slice 25 25 (by omega)) β).val from rfl,
-          mod_pow25_eq, mul_pow25_eq] at hp
-      exact hp
-    rw [sliceVal25_m0OfBeta rData β] at hout7
-    exact bench_step_eq_perm_bit rData rAnc β hβ (m0OfBeta rData β) m7
-      (localIdx (rData.slice 25 25 (by omega)) β).val
-      (localIdx (rData.slice 0 25 (by omega)) β : ℕ)
-      (m0OfBeta_in rData β) (outVal102_m0OfBeta rData β) hIn7 hClean7 hout7 hperm_val
+    exact Proof3560.correct v rData rAnc hdisj
   · refine ⟨fallbackZ k,
       fun y hy ↦ fallbackZ_satisfies_abs_error k ε hk hε y hy,
       fun {n} rData rAnc hdisj ↦ ?_⟩
@@ -477,7 +442,7 @@ def SatisfiesArcsinSpacetimeBound (p : ArcsinPrec) (cost : ℕ) : Prop :=
       arcsinSpacetime p rData rAnc ≤ cost
 
 /-- Claimed spacetime cost bound for `arcsinProgram .k25`. -/
-def arcsinK25ConstCost : ℕ := 364600
+def arcsinK25ConstCost : ℕ := 356000
 
 theorem arcsin_k25_const_cost :
     SatisfiesArcsinSpacetimeBound .k25 arcsinK25ConstCost := by
@@ -488,20 +453,14 @@ theorem arcsin_k25_const_cost :
   have hb : isBenchRegime ArcsinPrec.k25.k ArcsinPrec.k25.eps :=
     ⟨rfl, le_rfl⟩
   have hanc : arcsinAncillasImpl .k25 = 50 := ite_eq_left hb
-  set c := k25DynCircuit v (castReg (b := 50) (by have := hb.1; omega) rData)
-    (castReg (b := 50) hanc rAnc)
-  have hprog : arcsinProgramImpl .k25 rData rAnc = c := dite_eq_left hb
-  rw [hprog]
-  refine ⟨count_TOFF_k25DynCircuit v _ _, ?_⟩
+  let d := castReg (b := 50) (by have := hb.1; omega) rData
+  let a := castReg (b := 50) hanc rAnc
+  have hp : arcsinProgramImpl .k25 rData rAnc = Proof3560.program v d a := dite_eq_left hb
+  rw [hp]
+  obtain ⟨hz, ht⟩ := Proof3560.bound v d a
+  refine ⟨hz, ?_⟩
   rw [hanc]
-  dsimp only [c, ArcsinPrec.k25]
-  have hT := count_T_k25DynCircuit v (castReg (b := 50) (by have := hb.1; omega) rData)
-    (castReg (b := 50) hanc rAnc)
-  have hmul : (k25DynCircuit v (castReg (b := 50) (by have := hb.1; omega) rData)
-      (castReg (b := 50) hanc rAnc)).count PrimitiveGate.T * (2 * 25 + 50) ≤
-      3646 * (2 * 25 + 50) :=
-    Nat.mul_le_mul_right _ hT
-  omega
+  exact Nat.mul_le_mul_right 100 ht
 
 end
 
