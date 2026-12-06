@@ -18,6 +18,7 @@ module
 public import QuantumComputationSpecs.Algorithms.P450DFTHCData
 public import QuantumComputationDiscoveries.Algorithms.P450GroundEnergy.Solution.TightGapDeep63Cert
 public import QuantumComputationDiscoveries.Algorithms.P450GroundEnergy.Solution.SevenGearWalk333
+public import QuantumComputationDiscoveries.Algorithms.P450GroundEnergy.Solution.P450V2SevenGearWalk333
 
 /-!
 # Ground-State Energy of Cytochrome P450 Compound I
@@ -619,7 +620,7 @@ def solutionAncillas : ℕ := SevenGearWalk333.mainAncillas
 /-- Energy estimation circuit on `rSys` and `rAnc`. -/
 def solutionProgram {n : ℕ} (v₀ : Var) (rSys : QRegister systemQubits n)
     (rAnc : QRegister solutionAncillas n) : DynamicCircuit Var n :=
-  SevenGearWalk333.fast7gProg v₀ rSys rAnc
+  P450V2SevenGearWalk333.v2Fast7gProg v₀ rSys rAnc
 
 /-- Phase-estimation decoder on `solutionAncillas`. -/
 def solutionDecoder : PhaseDecoder solutionAncillas where
@@ -671,7 +672,7 @@ theorem solution_fg_correctness [Fintype Var] [DecidableEq Var] {n : ℕ} [NeZer
       TailShiftBox.eRef_deep63_le
       ApproxIqft16.norm_fastIqft16Circuit_sub_le
       solutionDecoder.energy rSys' rAnc' hdisj'
-      SevenGearWalk333.fast7gSevenGearCert
+      P450V2SevenGearWalk333.v2Fast7gSevenGearCert
       (by norm_num)
       (TailShiftBox.tailShiftBox_fast_47487_10_7_deep63_dh5700
         (dh := TailShiftBox.dh4000)
@@ -681,18 +682,18 @@ theorem solution_fg_correctness [Fintype Var] [DecidableEq Var] {n : ℕ} [NeZer
           norm_num))
       (solutionDecoder_energy_eq.symm ▸ fast7g_estTransferHyp 149)
   have hReal0 : RealizesUnitaryFromBasisOutcomesAndZeroWorkspace rSys' Finset.univ rAnc' hdisj' W
-      (SevenGearWalk333.fast7gUnitProg rSys' rAnc').compile := hReal
+      (P450V2SevenGearWalk333.v2Fast7gUnitProg rSys' rAnc').compile := hReal
   exact (show RealizesFGVar rSys rAnc' hdisj' solutionDecoder.energy
-      (SevenGearWalk333.fast7gProg v₀ rSys' rAnc') from
+      (P450V2SevenGearWalk333.v2Fast7gProg v₀ rSys' rAnc') from
     ⟨W, hMeas, SevenGearWalk333.realizes_instUnitVar v₀ rSys' Finset.univ rAnc' hdisj' W
-      (SevenGearWalk333.fast7gUnitProg rSys' rAnc') hReal0⟩)
+      (P450V2SevenGearWalk333.v2Fast7gUnitProg rSys' rAnc') hReal0⟩)
 
 theorem solution_const_cost {n : ℕ} (v₀ : Var) (rSys : QRegister systemQubits n)
     (rAnc : QRegister solutionAncillas n) :
     (solutionProgram v₀ rSys rAnc).count PrimitiveGate.TOFF = 0 ∧
       (systemQubits + solutionAncillas) * (solutionProgram v₀ rSys rAnc).count PrimitiveGate.T ≤
-        436509499221 :=
-  SevenGearWalk333.fast7gProg_const_cost v₀ rSys rAnc
+        416070438741 :=
+  P450V2SevenGearWalk333.v2Fast7gProg_const_cost v₀ rSys rAnc
 
 attribute [irreducible] solutionAncillas solutionProgram solutionDecoder
 
@@ -728,7 +729,7 @@ theorem p450GroundEnergy_correctness {n : ℕ}
     (P450GroundEnergy.TopBridge.solution_fg_correctness v rSys rAnc hdisj)
 
 /-- Claimed spacetime volume of `p450GroundEnergyProgram`. -/
-def p450GroundEnergyConstCost : ℕ := 436509499221
+def p450GroundEnergyConstCost : ℕ := 416070438741
 
 /-- Over Clifford + `T` with measurements, the spacetime volume (qubits times `T` count) of
 `p450GroundEnergyProgram` is at most `p450GroundEnergyConstCost`. `TOFF` gates are excluded, so
