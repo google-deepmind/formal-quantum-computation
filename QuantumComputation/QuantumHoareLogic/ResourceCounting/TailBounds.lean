@@ -32,11 +32,12 @@ Extends `ResourceCounting` in two directions on top of `QProg Var d` and `CQStat
    memory, quantum state, and accumulated execution cost across `qSeq`, `qIf`, and unbounded
    `qWhile` loops.
 
-From `costInterp`, we define:
-* `costProb Δ k` — exact probability mass with accumulated cost `k`
-* `exceedProb Δ B` — exact over-budget tail probability `Pr(C > B)`
-* `stateExpectedCost Δ` — exact expected cost `E[C]`
-* `stateMGF t Δ` — exponential moment-generating function `E[exp(t · C)]`
+From `costInterp`, we define (over unnormalized terminating-output subprobability states `Δ`,
+retaining surviving trace mass without renormalizing for abort or divergence):
+* `costProb Δ k` — unnormalized terminating-output trace mass with accumulated cost `k`
+* `exceedProb Δ B` — unnormalized terminating-output over-budget trace mass `Pr(C > B)`
+* `stateExpectedCost Δ` — unnormalized terminating-output first moment `E[C]` in `ℝ≥0∞`
+* `stateMGF t Δ` — unnormalized terminating-output exponential moment `E[exp(t · C)]` in `ℝ≥0∞`
 
 We prove:
 * **Exact Backward Compatibility (`expectedControlCost_toControl`)**: zero control overhead
@@ -505,20 +506,23 @@ end CostInterpSection
 section TailQuantities
 variable {Var : Type} {d : ℕ}
 
-/-- Probability mass of paths terminating with exact accumulated cost `k`. -/
+/-- Unnormalized terminating-output trace mass with exact accumulated cost `k`
+(retaining subprobability mass without renormalizing for abort or divergence). -/
 noncomputable def costProb (Δ : CostState Var d) (k : ℕ) : ℝ≥0 :=
   (Δ.restrict fun p ↦ p.2 = k).trace
 
-/-- Exact over-budget tail probability `Pr(C > B)` for strict threshold `B : ℕ`. -/
+/-- Unnormalized terminating-output over-budget trace mass `Pr(C > B)` for strict threshold
+`B : ℕ` (retaining subprobability mass without renormalizing for abort or divergence). -/
 noncomputable def exceedProb (Δ : CostState Var d) (B : ℕ) : ℝ≥0 :=
   (Δ.restrict fun p ↦ B < p.2).trace
 
-/-- Expected accumulated cost `E[C]` of a cost-tracked state `Δ` in `ℝ≥0∞`. -/
+/-- Unnormalized terminating-output first cost moment `E[C]` of a cost-tracked subprobability
+state `Δ` in `ℝ≥0∞` (integrating over surviving output traces without renormalizing). -/
 noncomputable def stateExpectedCost (Δ : CostState Var d) : ℝ≥0∞ :=
   ∑' p : Store Var × ℕ, (p.2 : ℝ≥0∞) * ↑(Δ p).trace
 
-/-- Exponential moment-generating function `E[exp(t · C)]` of a cost-tracked state `Δ`
-for tilt parameter `t : ℝ≥0`. -/
+/-- Unnormalized terminating-output exponential moment `E[exp(t · C)]` of a cost-tracked
+subprobability state `Δ` in `ℝ≥0∞` for tilt parameter `t : ℝ≥0`. -/
 noncomputable def stateMGF (t : ℝ≥0) (Δ : CostState Var d) : ℝ≥0∞ :=
   ∑' p : Store Var × ℕ, ENNReal.ofReal (Real.exp ((t : ℝ) * (p.2 : ℝ))) * ↑(Δ p).trace
 
