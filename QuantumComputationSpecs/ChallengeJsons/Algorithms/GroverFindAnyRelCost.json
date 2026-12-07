@@ -1,6 +1,6 @@
 {
   "challenge_module": "QuantumComputationSpecs.Algorithms.Grover",
-  "solution_module": "QuantumComputationDiscoveries.Algorithms.GroverFindAny",
+  "solution_module": "QuantumComputationDiscoveries.Algorithms.GroverFindAnyRelCost",
   "theorem_names": [
     "QuantumComputation.Specs.groverFindAny_correctness",
     "QuantumComputation.Specs.groverFindAnyCells_nonempty",
