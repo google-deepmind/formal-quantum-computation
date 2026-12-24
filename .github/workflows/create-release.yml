@@ -8,12 +8,18 @@ on:
     paths:
       - 'lean-toolchain'
 
+permissions: {}
+
+concurrency:
+  group: create-release
+  cancel-in-progress: false
+
 jobs:
   lean-release-tag:
     name: Add Lean release tag
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: write # Required by lean-release-tag to push git tags and create GitHub releases
     steps:
     - name: lean-release-tag action
       uses: leanprover-community/lean-release-tag@9ca7ed09e240259871327bfc3a3a8d8c4bcb41aa # v1

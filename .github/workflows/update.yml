@@ -5,9 +5,18 @@ on:
   #   - cron: "0 8 * * *" # Every day at 08:00 AM UTC (see https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule)
   workflow_dispatch:    # Allows the workflow to be triggered manually via the GitHub interface
 
+permissions: {}
+
+concurrency:
+  group: update-dependencies
+  cancel-in-progress: false
+
 jobs:
   check-for-updates: # Determines which updates to apply.
+    name: Check for Mathlib updates
     runs-on: ubuntu-latest
+    permissions:
+      contents: read # Required by mathlib-update-action to check out the repo and inspect release tags
     outputs:
       is-update-available: ${{ steps.check-for-updates.outputs.is-update-available }}
       new-tags: ${{ steps.check-for-updates.outputs.new-tags }}
@@ -18,6 +27,7 @@ jobs:
         # START CONFIGURATION BLOCK 1
         # END CONFIGURATION BLOCK 1
   do-update: # Runs the upgrade, tests it, and makes a PR/issue/commit.
+    name: Apply Mathlib update
     runs-on: ubuntu-latest
     permissions:
       contents: write      # Grants permission to push changes to the repository
