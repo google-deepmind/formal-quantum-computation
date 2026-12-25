@@ -53,6 +53,14 @@ theorem mono {model : CostModel d} {program : QProg Var d} {a b : ℝ≥0}
   intro state
   exact (h state).trans (by gcongr)
 
+theorem mono_model {m₁ m₂ : CostModel d} {program : QProg Var d} {bound : ℝ≥0}
+    (hle : m₁ ≤ m₂) (h : CostBound m₂ program bound) : CostBound m₁ program bound := fun state ↦
+  (expectedCost_mono_model hle program state).trans (h state)
+
+theorem zero_model (program : QProg Var d) :
+    CostBound (CostModel.zero d) program 0 := fun state ↦ by
+  simp
+
 theorem skip_zero (model : CostModel d) : CostBound model (.skip : QProg Var d) 0 := by
   intro state
   simp
