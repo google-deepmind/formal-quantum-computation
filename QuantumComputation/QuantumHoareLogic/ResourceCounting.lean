@@ -209,4 +209,112 @@ def TotalExpectedCostLe
 
 end
 
+/-- Pointwise order on `CostModel d`: `m₁ ≤ m₂` if every primitive operation costs at most as much
+under `m₁` as under `m₂`. -/
+instance : LE (CostModel d) where
+  le m₁ m₂ :=
+    m₁.assignmentCost ≤ m₂.assignmentCost ∧
+    (∀ {outcomes : ℕ} (m : Measurement d outcomes), m₁.measurementCost m ≤ m₂.measurementCost m) ∧
+    m₁.resetCost ≤ m₂.resetCost ∧
+    (∀ U : Unitary d, m₁.unitaryCost U ≤ m₂.unitaryCost U)
+
+theorem CostModel.le_def {m₁ m₂ : CostModel d} :
+    m₁ ≤ m₂ ↔
+      m₁.assignmentCost ≤ m₂.assignmentCost ∧
+      (∀ {outcomes : ℕ} (m : Measurement d outcomes), m₁.measurementCost m ≤ m₂.measurementCost m) ∧
+      m₁.resetCost ≤ m₂.resetCost ∧
+      (∀ U : Unitary d, m₁.unitaryCost U ≤ m₂.unitaryCost U) :=
+  Iff.rfl
+
+theorem CostModel.zero_le (model : CostModel d) : CostModel.zero d ≤ model :=
+  ⟨Nat.zero_le _, fun _ ↦ Nat.zero_le _, Nat.zero_le _, fun _ ↦ Nat.zero_le _⟩
+
+theorem CostModel.ofOracle_le_unitaryCount (oracle : Unitary d) :
+    CostModel.ofOracle oracle ≤ CostModel.unitaryCount d := by
+  refine ⟨le_rfl, fun _ ↦ le_rfl, le_rfl, fun U ↦ ?_⟩
+  simp only [CostModel.ofOracle, CostModel.unitaryCount]
+  split_ifs <;> omega
+
+theorem CostModel.ofEmbeddedOracle_le_unitaryCount {k n : ℕ} (oracle : Unitary (2 ^ k)) :
+    CostModel.ofEmbeddedOracle (n := n) oracle ≤ CostModel.unitaryCount (2 ^ n) := by
+  refine ⟨le_rfl, fun _ ↦ le_rfl, le_rfl, fun U ↦ ?_⟩
+  simp only [CostModel.ofEmbeddedOracle, CostModel.unitaryCount]
+  split_ifs <;> omega
+
+theorem whileRecCost_mono
+    {bodyCost₁ bodyCost₂ : CQState State d → ℝ≥0∞}
+    (hle : ∀ s, bodyCost₁ s ≤ bodyCost₂ s)
+    (bodySem : CQState State d → CQState State d)
+    (condition : State → Prop) [DecidablePred condition] :
+    ∀ n (state : CQState State d),
+      whileRecCost bodyCost₁ bodySem condition n state ≤
+        whileRecCost bodyCost₂ bodySem condition n state
+  | 0, _ => le_rfl
+  | n + 1, _ =>
+      add_le_add (hle _) (whileRecCost_mono hle bodySem condition n _)
+
+theorem whileRecCost_zero_cost
+    (bodySem : CQState State d → CQState State d)
+    (condition : State → Prop) [DecidablePred condition] :
+    ∀ n (state : CQState State d),
+      whileRecCost (fun _ ↦ (0 : ℝ≥0∞)) bodySem condition n state = 0
+  | 0, _ => rfl
+  | n + 1, _state => by
+      simp [whileRecCost_zero_cost bodySem condition n]
+
+section
+variable {Var : Type} [DecidableEq Var] [NeZero d]
+
+/-- `expectedCost` is monotone with respect to the pointwise order on `CostModel d`. -/
+theorem expectedCost_mono_model {m₁ m₂ : CostModel d} (hle : m₁ ≤ m₂) :
+    ∀ (program : QProg Var d) (state : CQState (Store Var) d),
+      expectedCost m₁ program state ≤ expectedCost m₂ program state
+  | .skip, _ => le_rfl
+  | .abort, _ => le_rfl
+  | .assign _ _, _ => by
+      simp only [expectedCost_assign]
+      exact mul_le_mul_right (Nat.cast_le.mpr hle.1) _
+  | .qMeasure _ _, _ => by
+      simp only [expectedCost_qMeasure]
+      exact mul_le_mul_right (Nat.cast_le.mpr (hle.2.1 _)) _
+  | .qSet, _ => by
+      simp only [expectedCost_qSet]
+      exact mul_le_mul_right (Nat.cast_le.mpr hle.2.2.1) _
+  | .qAssign _, _ => by
+      simp only [expectedCost_qAssign]
+      exact mul_le_mul_right (Nat.cast_le.mpr (hle.2.2.2 _)) _
+  | .qSeq first second, state => by
+      simp only [expectedCost_qSeq]
+      exact add_le_add (expectedCost_mono_model hle first state)
+        (expectedCost_mono_model hle second _)
+  | @QProg.qIf _ _ _ _ yes no, _ => by
+      simp only [expectedCost_qIf]
+      exact add_le_add (expectedCost_mono_model hle yes _) (expectedCost_mono_model hle no _)
+  | @QProg.qWhile _ _ condition _ body, state => by
+      simp only [expectedCost_qWhile]
+      exact iSup_mono fun n ↦
+        whileRecCost_mono (expectedCost_mono_model hle body) _ condition n state
+
+/-- Under the zero cost model, every program has expected cost `0`. -/
+@[simp] theorem expectedCost_zero_model :
+    ∀ (program : QProg Var d) (state : CQState (Store Var) d),
+      expectedCost (CostModel.zero d) program state = 0
+  | .skip, _ => rfl
+  | .abort, _ => rfl
+  | .assign _ _, _ => by simp [CostModel.zero]
+  | .qMeasure _ _, _ => by simp [CostModel.zero]
+  | .qSet, _ => by simp [CostModel.zero]
+  | .qAssign _, _ => by simp [CostModel.zero]
+  | .qSeq first second, _ => by
+      simp [expectedCost_zero_model first, expectedCost_zero_model second]
+  | @QProg.qIf _ _ _ _ yes no, _ => by
+      simp [expectedCost_zero_model yes, expectedCost_zero_model no]
+  | @QProg.qWhile _ _ condition _ body, state => by
+      simp only [expectedCost_qWhile]
+      have h : expectedCost (CostModel.zero d) body = fun _ ↦ (0 : ℝ≥0∞) :=
+        funext (expectedCost_zero_model body)
+      simp [h, whileRecCost_zero_cost]
+
+end
+
 end ResourceCounting
