@@ -148,7 +148,8 @@ theorem binary_uniform_upper :
   exact h
 
 /-- Relative coverage of the native reset menu at factor one. -/
-theorem binary_relative : RelativeCoverage (⟨binaryReset, constantReset⟩ : Menu Unit 1 (Fin 2)) 1 := by
+theorem binary_relative :
+    RelativeCoverage (⟨binaryReset, constantReset⟩ : Menu Unit 1 (Fin 2)) 1 := by
   intro Θ
   obtain ⟨w, hw, hdom⟩ := per_terminal_zero Θ
   exact ⟨w, hw, fun σ ↦ by simpa using hdom σ⟩

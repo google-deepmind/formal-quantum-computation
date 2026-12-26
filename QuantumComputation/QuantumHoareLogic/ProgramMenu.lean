@@ -166,7 +166,8 @@ variable {Var : Type} [DecidableEq Var] [NeZero d]
 
 /-- One fixed law certifies the replacement of an original program
 uniformly over all terminal assertions and all input stores. -/
-def UniversalWitness (retained : ι → QProg Var d) (original : QProg Var d) (w : ι → ℝ) (δ : ℝ) : Prop :=
+def UniversalWitness (retained : ι → QProg Var d) (original : QProg Var d)
+    (w : ι → ℝ) (δ : ℝ) : Prop :=
   ∀ Θ : CQAssertion (Store Var) d,
     StorewiseWitness (fun i ↦ wp (retained i) Θ) (wp original Θ) w δ
 
