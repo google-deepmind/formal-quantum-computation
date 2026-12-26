@@ -54,6 +54,8 @@ public import QuantumComputation.QuantumHoareLogic.CQAssertion
 public import QuantumComputation.QuantumHoareLogic.CQState
 public import QuantumComputation.QuantumHoareLogic.CleanAncilla
 public import QuantumComputation.QuantumHoareLogic.Expectation
+public import QuantumComputation.QuantumHoareLogic.ProgramMenu
+public import QuantumComputation.QuantumHoareLogic.ProgramMenu.Examples
 public import QuantumComputation.QuantumHoareLogic.QMonad
 public import QuantumComputation.QuantumHoareLogic.ResourceCounting
 public import QuantumComputation.QuantumHoareLogic.ResourceCounting.CostBounds
