@@ -1,6 +1,6 @@
 {
   "challenge_module": "QuantumComputationSpecs.Primitives.THCFactorization",
-  "solution_module": "QuantumComputationSpecs.Primitives.THCFactorization",
+  "solution_module": "QuantumComputationDiscoveries.Primitives.THCFactorization",
   "theorem_names": [
     "QuantumComputation.Specs.thc_correctness",
     "QuantumComputation.Specs.thc_t_cost"
