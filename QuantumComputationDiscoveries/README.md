@@ -12,6 +12,7 @@ lake comparator --config QuantumComputationSpecs/ChallengeJsons/Algorithms/P450G
 lake comparator --config QuantumComputationSpecs/ChallengeJsons/Algorithms/Photochemistry.json
 lake comparator --config QuantumComputationSpecs/ChallengeJsons/Algorithms/StoppingPower.json
 lake comparator --config QuantumComputationSpecs/ChallengeJsons/Primitives/ArcsinK25ConstCost.json
+lake comparator --config QuantumComputationSpecs/ChallengeJsons/Primitives/THCFactorization.json
 ```
 
 ## Statistics
@@ -26,3 +27,4 @@ The table below shows, for each discovered solution in this folder, the time to 
 | Photochemistry | 74 | 196,621 | 2 h 04 min | 59 min | 233 GB + swap |
 | StoppingPower | 176 | 457,154 | 1 h 41 min | 2 h 27 min | 232 GB + swap |
 | Grover FindAll | 200 | 554,952 | 1 h 19 min | 1 h 04 min (sharded) | 28 GB per process, no swap |
+| THCFactorization | 64 | 54,888 | 8 min 30 s | 4 min 47 s | small |
